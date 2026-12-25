@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>แบบทดสอบออนไลน์ วิทยาศาสตร์และเทคโนโลยี ม.2 เล่ม 2</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .hidden { display: none !important; }
+        html, body {
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f8fafc 100%);
+            min-height: 100vh;
+            color: #0f172a;
+            font-size: 16px;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        /* Option Cards - Touch Friendly */
+        .option-card {
+            min-height: 52px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @media (hover: hover) {
+            .option-card:hover {
+                border-color: #2563eb;
+                background-color: #eff6ff;
+                transform: translateY(-1px);
+            }
+        }
+        .option-card:active {
+            transform: scale(0.99);
+        }
+        .option-selected {
+            border-color: #1d4ed8 !important;
+            background-color: #dbeafe !important;
+            box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18);
+        }
+        /* Navigator Buttons */
+        .nav-pill {
+            min-width: 38px;
+            height: 38px;
+            transition: all 0.15s ease;
+        }
+        .nav-pill-active {
+            background-color: #1d4ed8 !important;
+            color: #ffffff !important;
+            border-color: #1d4ed8 !important;
+            box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35);
+            transform: scale(1.06);
+        }
+        .nav-pill-answered {
+            background-color: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+        }
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="custom-scrollbar">
+
+    <!-- Container หลัก ปรับ max-width ตามหน้าจอ: มือถือเต็มจอ, แท็บเล็ต max-w-3xl, PC max-w-4xl -->
+    <div id="app" class="w-full max-w-3xl lg:max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
+
+        <!-- Custom Toast / Message Box (แทน alert) -->
+        <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 hidden w-[92%] max-w-md transition-all duration-300">
+            <div class="bg-red-600 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 font-medium text-sm sm:text-base">
+                <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span id="toast-message">ข้อความแจ้งเตือน</span>
+            </div>
+        </div>
+
+        <!-- 1. หน้าลงทะเบียนก่อนเริ่มสอบ (Start Screen) -->
+        <section id="start-screen" class="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-blue-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 px-5 py-7 sm:px-10 sm:py-10 text-white text-center">
+                <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium mb-4">
+                    <span>🧪 กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี</span>
+                </div>
+                <h1 class="text-xl sm:text-3xl font-bold leading-snug mb-2">
+                    แบบทดสอบวัดผล วิชาวิทยาศาสตร์และเทคโนโลยี ชั้น ม.2 เล่ม 2
+                </h1>
+                <p class="text-blue-50 text-sm sm:text-lg font-medium">
+                    หัวข้อ: งาน กำลัง เครื่องกลอย่างง่าย พลังงานกล กฎการอนุรักษ์พลังงาน และรถไฟฟ้า (EV)
+                </p>
+            </div>
+
+            <div class="p-5 sm:p-8 lg:p-10">
+                <!-- ข้อมูลแนะนำแบบทดสอบ -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-7 sm:mb-8">
+                    <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-center">
+                        <div class="text-blue-700 font-heading text-xl sm:text-2xl font-bold">20 ข้อ</div>
+                        <div class="text-slate-600 text-sm mt-0.5">แบบเลือกตอบ 4 ตัวเลือก (ก-ง)</div>
+                    </div>
+                    <div class="bg-sky-50 border border-sky-100 rounded-2xl p-4 text-center">
+                        <div class="text-sky-700 font-heading text-xl sm:text-2xl font-bold">16 / 20</div>
+                        <div class="text-slate-600 text-sm mt-0.5">เกณฑ์การผ่าน (ร้อยละ 80)</div>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 text-center">
+                        <div class="text-indigo-700 font-heading text-xl sm:text-2xl font-bold">มีเฉลย</div>
+                        <div class="text-slate-600 text-sm mt-0.5">พร้อมคำอธิบายละเอียดทุกข้อ</div>
+                    </div>
+                </div>
+
+                <!-- ฟอร์มลงทะเบียน: มือถือเรียง 1 คอลัมน์, แท็บเล็ต/PC แสดงคู่กันอย่างสมดุล -->
+                <form id="start-form" class="space-y-5 max-w-2xl mx-auto">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                        <div>
+                            <label for="student-name" class="block text-slate-700 font-semibold mb-2 text-base">
+                                ชื่อ - นามสกุล <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="student-name" required placeholder="เช่น เด็กชายเรียนดี มีวินัย"
+                                class="w-full px-4 py-3.5 min-h-[48px] rounded-xl border-2 border-slate-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-base transition">
+                        </div>
+
+                        <div>
+                            <label for="student-class" class="block text-slate-700 font-semibold mb-2 text-base">
+                                ชั้น / ห้องเรียน <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="student-class" required placeholder="เช่น ม.2/1"
+                                class="w-full px-4 py-3.5 min-h-[48px] rounded-xl border-2 border-slate-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-base transition">
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full min-h-[52px] bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white font-heading font-semibold text-base sm:text-lg py-3.5 rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-[0.98] flex items-center justify-center gap-2 mt-2">
+                        <span>เริ่มทำแบบทดสอบ</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. หน้าทำแบบทดสอบ (Quiz Screen) -->
+        <section id="quiz-screen" class="hidden space-y-4 sm:space-y-5">
+            <!-- แถบข้อมูลนักเรียน, Progress Bar และปุ่มนำทางข้ามข้อ -->
+            <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold shrink-0 text-lg">
+                            👤
+                        </div>
+                        <div class="min-w-0">
+                            <div id="display-name" class="font-bold text-slate-800 leading-tight truncate text-base">-</div>
+                            <div id="display-class" class="text-sm text-blue-700 font-medium">ชั้น -</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-3 bg-blue-50 sm:bg-transparent px-3 py-1.5 sm:p-0 rounded-xl">
+                        <span class="text-sm text-slate-600">ความคืบหน้า:</span>
+                        <div>
+                            <span id="progress-text" class="font-heading font-bold text-blue-700 text-base sm:text-lg">0 / 20</span>
+                            <span class="text-sm text-slate-500 ml-1">ข้อ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress bar -->
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden mb-4">
+                    <div id="progress-bar" class="bg-gradient-to-r from-blue-600 to-sky-400 h-3 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+
+                <!-- แถบหมายเลขข้อ กดข้ามข้อได้สะดวก (เลื่อนแนวนอนได้บนมือถือ) -->
+                <div class="pt-2 border-t border-slate-100">
+                    <div class="text-xs text-slate-500 mb-2 font-medium flex items-center justify-between">
+                        <span>เลือกข้อสอบเพื่อข้ามไปทำได้ทันที:</span>
+                        <span class="hidden sm:inline">สีน้ำเงิน = ตอบแล้ว</span>
+                    </div>
+                    <div id="question-navigator" class="flex flex-wrap sm:grid sm:grid-cols-10 gap-1.5 sm:gap-2">
+                        <!-- ปุ่ม 1-20 สร้างด้วย JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- พื้นที่แสดงข้อสอบปัจจุบัน (ทีละ 1 ข้อ เพื่อให้อ่านง่ายบนมือถือ แท็บเล็ต และ PC) -->
+            <div id="current-question-card" class="bg-white rounded-2xl shadow-md border border-blue-100 p-4 sm:p-7 lg:p-8">
+                <!-- เติมด้วย JS -->
+            </div>
+
+            <!-- แถบปุ่มนำทาง ข้อก่อนหน้า / ข้อถัดไป / ส่งคำตอบ -->
+            <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-3.5 sm:p-5">
+                <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-3">
+                    <button id="prev-btn" type="button"
+                        class="w-full sm:w-auto min-h-[48px] px-5 sm:px-7 py-3 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 font-heading font-semibold text-base rounded-xl transition flex items-center justify-center gap-1.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                        <span>ข้อก่อนหน้า</span>
+                    </button>
+
+                    <button id="next-btn" type="button"
+                        class="w-full sm:w-auto min-h-[48px] px-5 sm:px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white font-heading font-semibold text-base rounded-xl shadow transition flex items-center justify-center gap-1.5">
+                        <span>ข้อถัดไป</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+
+                    <button id="submit-quiz-btn" type="button"
+                        class="hidden col-span-2 sm:col-span-1 w-full sm:w-auto min-h-[48px] px-6 sm:px-8 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-heading font-semibold text-base rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                        <span>ส่งคำตอบและตรวจคะแนน</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- ปุ่มส่งคำตอบลัดบนแท็บเล็ต/PC เมื่อตอบครบแล้ว -->
+                <div id="quick-submit-wrap" class="hidden mt-3 pt-3 border-t border-slate-100 text-center">
+                    <button id="quick-submit-btn" type="button"
+                        class="w-full sm:w-auto min-h-[48px] px-8 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-semibold text-base rounded-xl shadow transition">
+                        ✓ ตอบครบทั้ง 20 ข้อแล้ว กดส่งคำตอบได้ที่นี่
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. หน้าสรุปผลคะแนน (Result Screen) -->
+        <section id="result-screen" class="hidden">
+            <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-blue-100 overflow-hidden mb-6">
+                <div id="result-header" class="px-5 py-7 sm:px-10 sm:py-9 text-white text-center bg-gradient-to-r from-blue-700 to-sky-500">
+                    <h2 class="text-2xl sm:text-3xl font-bold mb-1">สรุปผลการทำแบบทดสอบ</h2>
+                    <p class="opacity-90 text-sm sm:text-base">วิชาวิทยาศาสตร์และเทคโนโลยี ชั้น ม.2 เล่ม 2</p>
+                </div>
+
+                <div class="p-5 sm:p-8 lg:p-10 text-center">
+                    <!-- ข้อมูลผู้สอบ -->
+                    <div class="inline-block bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3 mb-6 max-w-full">
+                        <div class="text-slate-500 text-xs sm:text-sm">ผู้ทำแบบทดสอบ</div>
+                        <div id="result-student-info" class="font-bold text-slate-800 text-base sm:text-lg break-words">-</div>
+                    </div>
+
+                    <!-- คะแนน -->
+                    <div class="mb-5">
+                        <div id="result-score-text" class="font-heading text-4xl sm:text-6xl font-bold text-blue-700 mb-2">
+                            0 / 20
+                        </div>
+                        <div id="result-percent-text" class="text-slate-600 text-base sm:text-lg font-medium">
+                            คิดเป็นร้อยละ 0%
+                        </div>
+                    </div>
+
+                    <!-- ป้ายสถานะ ผ่าน / ไม่ผ่าน -->
+                    <div id="result-badge" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-bold text-base sm:text-lg mb-4 w-full sm:w-auto">
+                        <!-- เติมด้วย JS -->
+                    </div>
+                    <p id="result-message" class="text-slate-600 max-w-xl mx-auto mb-7 text-base leading-relaxed">
+                        <!-- เติมด้วย JS -->
+                    </p>
+
+                    <!-- ปุ่มจัดการ -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                        <button id="toggle-review-btn"
+                            class="w-full sm:w-auto min-h-[48px] px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white font-heading font-semibold text-base rounded-xl shadow transition">
+                            ดูเฉลยคำตอบและคำอธิบาย
+                        </button>
+                        <button id="restart-btn"
+                            class="w-full sm:w-auto min-h-[48px] px-7 py-3 bg-white hover:bg-blue-50 text-blue-700 border-2 border-blue-600 font-heading font-semibold text-base rounded-xl transition">
+                            ทำแบบทดสอบใหม่อีกครั้ง
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ส่วนเฉลยคำตอบ -->
+            <div id="review-container" class="hidden space-y-4">
+                <h3 class="font-heading text-xl font-bold text-slate-800 px-1">เฉลยคำตอบและคำอธิบายละเอียด (20 ข้อ)</h3>
+                <div id="review-list" class="space-y-4"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // ข้อมูลข้อสอบทั้งหมด 20 ข้อ (ครอบคลุม 6 หัวข้อ คำตอบชัดเจนเจาะจง)
+        // ============================================================
+        const quizData = [
+            // --- หัวข้อที่ 1: งาน (3 ข้อ) ---
+            {
+                id: 1,
+                topic: "งาน (Work)",
+                question: "การกระทำในข้อใดที่ทำให้เกิด \"งาน\" ทางวิทยาศาสตร์เนื่องจากแรงที่ผู้กระทำออกต่อวัตถุ",
+                options: [
+                    { key: "ก", text: "ดันผนังตึกอย่างสุดแรงแต่ผนังไม่ขยับ" },
+                    { key: "ข", text: "ถือกระเป๋าเดินทางยืนรอรถประจำทางอยู่นิ่ง ๆ" },
+                    { key: "ค", text: "ดันกล่องให้เคลื่อนที่ไปข้างหน้าบนพื้นราบ" },
+                    { key: "ง", text: "แบกกล่องไว้บนบ่าแล้วเดินตรงไปข้างหน้าบนพื้นราบ" }
+                ],
+                answer: "ค",
+                explanation: "งานทางวิทยาศาสตร์เกิดขึ้นเมื่อมีแรงกระทำต่อวัตถุและวัตถุเคลื่อนที่ในแนวเดียวกับแรง การดันกล่องบนพื้นราบให้เคลื่อนที่ไปข้างหน้าจึงเกิดงาน ส่วนการแบกของเดินบนพื้นราบแรงตั้งฉากกับทิศทางการเคลื่อนที่จึงไม่เกิดงาน"
+            },
+            {
+                id: 2,
+                topic: "งาน (Work)",
+                question: "นักเรียนดันรถเข็นด้วยแรง 50 นิวตัน ทำให้รถเข็นเคลื่อนที่ได้ระยะทาง 10 เมตร งานที่นักเรียนทำเป็นเท่าไร",
+                options: [
+                    { key: "ก", text: "0.20 นิวตัน·เมตร" },
+                    { key: "ข", text: "5 นิวตัน·เมตร" },
+                    { key: "ค", text: "60 นิวตัน·เมตร" },
+                    { key: "ง", text: "500 นิวตัน·เมตร" }
+                ],
+                answer: "ง",
+                explanation: "จากสูตร W = F × s = 50 N × 10 m = 500 นิวตัน·เมตร (หรือ 500 จูล)"
+            },
+            {
+                id: 3,
+                topic: "งาน (Work)",
+                question: "เด็กชาย A ออกแรง 500 นิวตัน แบกกล่องเดินขึ้นพื้นเอียงยาว 10 ม. สูง 6 ม., เด็กชาย B ออกแรง 300 นิวตัน ดึงกล่องขนานพื้นเอียงยาว 10 ม. สูง 6 ม., เด็กหญิง C ออกแรง 300 นิวตัน ดันกล่องบนพื้นราบ 10 ม. ข้อความใดถูกต้อง",
+                
+                layout: "stacked",
+                options: [
+                    { key: "ก", text: "เด็กชาย A ทำงานมากที่สุด" },
+                    { key: "ข", text: "เด็กหญิง C ทำงานน้อยที่สุด" },
+                    { key: "ค", text: "เด็กชาย B ทำงานน้อยกว่าเด็กหญิง C" },
+                    { key: "ง", text: "เด็กชาย A, B และ C ทำงานได้เท่ากัน" }
+                ],
+                answer: "ง",
+                explanation: "คำนวณงาน: เด็กชาย A (W = 500 × 6 = 3,000 J), เด็กชาย B (W = 300 × 10 = 3,000 J), เด็กหญิง C (W = 300 × 10 = 3,000 J) ดังนั้นทุกคนทำงานได้เท่ากัน"
+            },
+            // --- หัวข้อที่ 2: กำลัง (4 ข้อ) ---
+            {
+                id: 4,
+                topic: "กำลัง (Power)",
+                question: "ชายคนหนึ่งดันรถด้วยแรง 100 นิวตัน ทำให้รถเคลื่อนที่ได้ระยะทาง 2 เมตร ภายในเวลา 5 วินาที กำลังที่ชายคนนี้ใช้เป็นเท่าไร",
+                options: [
+                    { key: "ก", text: "20 วัตต์" },
+                    { key: "ข", text: "40 วัตต์" },
+                    { key: "ค", text: "200 วัตต์" },
+                    { key: "ง", text: "500 วัตต์" }
+                ],
+                answer: "ข",
+                explanation: "งาน W = F × s = 100 × 2 = 200 J และกำลัง P = W / t = 200 / 5 = 40 วัตต์"
+            },
+            {
+                id: 5,
+                topic: "กำลัง (Power)",
+                question: "เครื่องจักรยกของมีกำลัง 80 กิโลวัตต์ ถ้านำไปดึงวัตถุหนัก 40,000 นิวตัน ขึ้นในแนวดิ่งได้ระยะ 5 เมตร จะใช้เวลาเท่าไร",
+                options: [
+                    { key: "ก", text: "1.0 วินาที" },
+                    { key: "ข", text: "2.5 วินาที" },
+                    { key: "ค", text: "500 วินาที" },
+                    { key: "ง", text: "2,500 วินาที" }
+                ],
+                answer: "ข",
+                explanation: "กำลัง P = 80 kW = 80,000 W, งาน W = 40,000 × 5 = 200,000 J จาก t = W / P = 200,000 / 80,000 = 2.5 วินาที"
+            },
+            {
+                id: 6,
+                topic: "กำลัง (Power)",
+                question: "นักกีฬา 4 คน แข่งขันปีนเสาสูง 10 เมตร (กำหนด 1 kg = 10 N) ดังตาราง นักกีฬาคนใดมีกำลังมากที่สุด",
+                visual: `
+                <div class="w-full overflow-x-auto my-4 rounded-xl border border-blue-200 shadow-sm custom-scrollbar">
+                    <table class="w-full min-w-[320px] border-collapse text-sm sm:text-base">
+                        <thead>
+                            <tr class="bg-blue-700 text-white">
+                                <th class="border border-blue-600 px-3 sm:px-4 py-2.5 whitespace-nowrap">นักกีฬา</th>
+                                <th class="border border-blue-600 px-3 sm:px-4 py-2.5 whitespace-nowrap">มวล (กิโลกรัม)</th>
+                                <th class="border border-blue-600 px-3 sm:px-4 py-2.5 whitespace-nowrap">เวลาที่ใช้ปีนเสา (วินาที)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-center bg-white">
+                            <tr><td class="border border-slate-200 px-3 py-2.5 font-medium">1</td><td class="border border-slate-200 px-3 py-2.5">65</td><td class="border border-slate-200 px-3 py-2.5">28</td></tr>
+                            <tr class="bg-blue-50/40"><td class="border border-slate-200 px-3 py-2.5 font-medium">2</td><td class="border border-slate-200 px-3 py-2.5">70</td><td class="border border-slate-200 px-3 py-2.5">28</td></tr>
+                            <tr><td class="border border-slate-200 px-3 py-2.5 font-medium">3</td><td class="border border-slate-200 px-3 py-2.5">68</td><td class="border border-slate-200 px-3 py-2.5">25</td></tr>
+                            <tr class="bg-blue-50/40"><td class="border border-slate-200 px-3 py-2.5 font-medium">4</td><td class="border border-slate-200 px-3 py-2.5">65</td><td class="border border-slate-200 px-3 py-2.5">25</td></tr>
+                        </tbody>
+                    </table>
+                </div>`,
+                options: [
+                    { key: "ก", text: "คนที่ 1" },
+                    { key: "ข", text: "คนที่ 2" },
+                    { key: "ค", text: "คนที่ 3" },
+                    { key: "ง", text: "คนที่ 4" }
+                ],
+                answer: "ค",
+                explanation: "กำลัง P = (10 × m × 10) / t คำนวณได้: คนที่ 1 ≈ 232 W, คนที่ 2 = 250 W, คนที่ 3 = 272 W, คนที่ 4 = 260 W ดังนั้นคนที่ 3 มีกำลังมากที่สุด"
+            },
+            {
+                id: 7,
+                topic: "กำลัง (Power)",
+                question: "เครื่องสูบน้ำเครื่องหนึ่งระบุกำลังไฟฟ้าไว้ 2.5 กิโลวัตต์ (kW) อยากทราบว่าเครื่องสูบน้ำนี้ทำงานได้กี่จูลในเวลา 1 วินาที",
+                options: [
+                    { key: "ก", text: "2.5 จูล" },
+                    { key: "ข", text: "250 จูล" },
+                    { key: "ค", text: "2,500 จูล" },
+                    { key: "ง", text: "25,000 จูล" }
+                ],
+                answer: "ค",
+                explanation: "กำลัง 1 กิโลวัตต์ (kW) = 1,000 วัตต์ (W) = 1,000 จูลต่อวินาที ดังนั้น 2.5 kW = 2,500 จูลต่อวินาที"
+            },
+            // --- หัวข้อที่ 3: เครื่องกลอย่างง่าย (3 ข้อ) ---
+            {
+                id: 8,
+                topic: "เครื่องกลอย่างง่าย",
+                question: "สถานการณ์ใดใช้หลักการเครื่องกลอย่างง่ายช่วยผ่อนแรงในการทำงาน",
+                options: [
+                    { key: "ก", text: "ใช้รอกเดี่ยวตายตัวเพื่อยกของ" },
+                    { key: "ข", text: "ถือกล่องไว้กับที่" },
+                    { key: "ค", text: "ยกกล่องขึ้นโดยตรงด้วยมือ" },
+                    { key: "ง", text: "ดันกล่องขึ้นตามพื้นเอียงที่ไม่มีแรงเสียดทาน" }
+                ],
+                answer: "ง",
+                explanation: "พื้นเอียง (ข้อ ง.) เป็นเครื่องกลอย่างง่ายที่ช่วยผ่อนแรงได้เสมอในการเคลื่อนย้ายวัตถุขึ้นที่สูง ส่วนรอกเดี่ยวตายตัว (ก.) ไม่ช่วยผ่อนแรงแต่ช่วยเปลี่ยนทิศของแรง"
+            },
+            {
+                id: 9,
+                topic: "เครื่องกลอย่างง่าย",
+                question: "อุปกรณ์ในข้อใดใช้หลักการของเครื่องกลอย่างง่ายต่างไปจากข้ออื่น",
+                options: [
+                    { key: "ก", text: "มีด" },
+                    { key: "ข", text: "จอบ" },
+                    { key: "ค", text: "ขวาน" },
+                    { key: "ง", text: "ชะแลง" }
+                ],
+                answer: "ง",
+                explanation: "มีด จอบ และขวาน ใช้หลักการของ 'ลิ่ม' ส่วนชะแลงใช้หลักการของ 'คาน'"
+            },
+            {
+                id: 10,
+                topic: "เครื่องกลอย่างง่าย",
+                question: "ข้อใดกล่าวถูกต้องเกี่ยวกับเครื่องกลอย่างง่าย",
+                options: [
+                    { key: "ก", text: "เครื่องกลอย่างง่ายประเภทคานช่วยผ่อนแรงได้เสมอ" },
+                    { key: "ข", text: "เครื่องกลอย่างง่ายประเภทรอกบางครั้งก็ไม่ช่วยผ่อนแรง" },
+                    { key: "ค", text: "เครื่องกลอย่างง่ายช่วยผ่อนแรงได้อย่างน้อยครึ่งหนึ่งเสมอ" },
+                    { key: "ง", text: "เครื่องกลอย่างง่ายทำให้งานที่ป้อนเข้ามาน้อยกว่างานที่ได้" }
+                ],
+                answer: "ข",
+                explanation: "รอกเดี่ยวตายตัวไม่ช่วยผ่อนแรง แต่ช่วยเปลี่ยนทิศทางของแรง จึงทำให้เครื่องกลประเภทรอกบางครั้งก็ไม่ช่วยผ่อนแรง"
+            },
+            // --- หัวข้อที่ 4: พลังงานกล (4 ข้อ) ---
+            {
+                id: 11,
+                topic: "พลังงานกล (Mechanical Energy)",
+                question: "ข้อใดคือความหมายที่ถูกต้องของ \"พลังงานกล\"",
+                options: [
+                    { key: "ก", text: "ผลต่างระหว่างพลังงานความร้อนกับพลังงานไฟฟ้า" },
+                    { key: "ข", text: "ผลรวมของพลังงานศักย์โน้มถ่วงและพลังงานจลน์" },
+                    { key: "ค", text: "พลังงานที่เกิดจากการเผาไหม้เชื้อเพลิงฟอสซิล" },
+                    { key: "ง", text: "พลังงานที่สูญหายไประหว่างการเคลื่อนที่ของวัตถุ" }
+                ],
+                answer: "ข",
+                explanation: "พลังงานกล (Mechanical Energy) คือ ผลรวมของพลังงานศักย์โน้มถ่วง (Eₚ) และพลังงานจลน์ (Eₖ)"
+            },
+            {
+                id: 12,
+                topic: "พลังงานกล (Mechanical Energy)",
+                question: "ทดลองโยนลูกโลหะขึ้นแนวดิ่ง 4 ครั้ง ได้ความสูง: ครั้งที่ 1 (3 m), ครั้งที่ 2 (2 m), ครั้งที่ 3 (2.5 m), ครั้งที่ 4 (4 m) ข้อใดไม่ถูกต้อง",
+                options: [
+                    { key: "ก", text: "ที่จุดสูงสุด ลูกโลหะมีพลังงานจลน์เท่ากันทั้ง 4 ครั้ง" },
+                    { key: "ข", text: "เมื่อตกถึงพื้น ลูกโลหะมีพลังงานศักย์โน้มถ่วงเท่ากันทั้ง 4 ครั้ง" },
+                    { key: "ค", text: "เมื่อตกถึงพื้น การโยนครั้งที่ 4 มีพลังงานศักย์โน้มถ่วงสูงที่สุด" },
+                    { key: "ง", text: "ที่จุดสูงสุด การโยนครั้งที่ 4 มีพลังงานศักย์โน้มถ่วงสูงที่สุด" }
+                ],
+                answer: "ค",
+                explanation: "เมื่อลูกโลหะตกถึงพื้น ความสูง h = 0 เท่ากันทุกครั้ง ดังนั้นพลังงานศักย์โน้มถ่วงจึงมีค่าเท่ากัน (เป็นศูนย์) ทั้ง 4 ครั้ง"
+            },
+            {
+                id: 13,
+                topic: "พลังงานกล (Mechanical Energy)",
+                question: "ปล่อยวัตถุจากตำแหน่ง A ให้ไถลบนรางที่เรียบและลื่นผ่าน B, C และ D โดย C อยู่ต่ำที่สุด ตำแหน่งใดที่วัตถุมีพลังงานจลน์ (Eₖ) สูงที่สุด",
+                
+                layout: "side-by-side",
+                options: [
+                    { key: "ก", text: "ตำแหน่ง A" },
+                    { key: "ข", text: "ตำแหน่ง B" },
+                    { key: "ค", text: "ตำแหน่ง C" },
+                    { key: "ง", text: "ตำแหน่ง D" }
+                ],
+                answer: "ค",
+                explanation: "ที่ตำแหน่ง C วัตถุอยู่ต่ำที่สุด (ระดับอ้างอิง) ทำให้พลังงานศักย์โน้มถ่วงเปลี่ยนไปเป็นพลังงานจลน์มากที่สุด วัตถุจึงมีความเร็วและพลังงานจลน์ (Eₖ) สูงที่สุด"
+            },
+            {
+                id: 14,
+                topic: "พลังงานกล (Mechanical Energy)",
+                question: "ปล่อยลูกเหล็กมวลเท่ากัน 3 ลูกจากความสูงต่างกัน โดยลูกที่ 3 อยู่สูงที่สุด (ไม่คิดแรงต้านอากาศ) ข้อใดถูกต้อง",
+                
+                layout: "side-by-side",
+                options: [
+                    { key: "ก", text: "เมื่อตกถึงพื้น ทั้งสามลูกมีพลังงานกลเท่ากัน" },
+                    { key: "ข", text: "เมื่อตกถึงพื้น ลูกที่ 3 มีพลังงานจลน์สูงที่สุด" },
+                    { key: "ค", text: "เมื่อเริ่มปล่อย ทั้งสามลูกมีพลังงานศักย์โน้มถ่วงเท่ากัน" },
+                    { key: "ง", text: "ขณะตกลงมา ทั้งสามลูกมีพลังงานจลน์ลดลงเรื่อย ๆ" }
+                ],
+                answer: "ข",
+                explanation: "ลูกที่ 3 อยู่สูงที่สุดจึงมีพลังงานศักย์โน้มถ่วงเริ่มต้นมากที่สุด เมื่อตกลงถึงพื้นพลังงานศักย์ทั้งหมดจะเปลี่ยนเป็นพลังงานจลน์ ลูกที่ 3 จึงมีพลังงานจลน์สูงที่สุด"
+            },
+            // --- หัวข้อที่ 5: กฎการอนุรักษ์พลังงาน (3 ข้อ) ---
+            {
+                id: 15,
+                topic: "กฎการอนุรักษ์พลังงาน",
+                question: "เมื่อปล่อยลูกบอลตกในแนวดิ่งโดยไม่คิดแรงต้านอากาศ ข้อใดกล่าวถูกต้อง",
+                
+                layout: "side-by-side",
+                options: [
+                    { key: "ก", text: "พลังงานศักย์โน้มถ่วง (Eₚ) เพิ่มขึ้นเรื่อย ๆ" },
+                    { key: "ข", text: "พลังงานจลน์ (Eₖ) ลดลงจนเป็นศูนย์เมื่อถึงพื้น" },
+                    { key: "ค", text: "พลังงานกลรวม (E = Eₚ + Eₖ) มีค่าคงที่เสมอ" },
+                    { key: "ง", text: "ที่จุดเริ่มต้น พลังงานจลน์ (Eₖ) มีค่ามากที่สุด" }
+                ],
+                answer: "ค",
+                explanation: "ตามกฎการอนุรักษ์พลังงาน พลังงานกลรวม (E = Eₚ + Eₖ) ที่มีค่าคงที่เสมอตลอดเวลาที่ลูกบอลตก"
+            },
+            {
+                id: 16,
+                topic: "กฎการอนุรักษ์พลังงาน",
+                question: "\"พลังงานไม่สามารถทำให้สูญหายหรือสร้างขึ้นใหม่ได้ แต่สามารถเปลี่ยนรูปหรือถ่ายโอนได้\" เป็นใจความของกฎใด",
+                options: [
+                    { key: "ก", text: "กฎการเคลื่อนที่ของนิวตัน" },
+                    { key: "ข", text: "กฎการอนุรักษ์พลังงาน" },
+                    { key: "ค", text: "กฎของโอห์ม" },
+                    { key: "ง", text: "กฎความโน้มถ่วงสากล" }
+                ],
+                answer: "ข",
+                explanation: "นี่คือใจความสำคัญของกฎการอนุรักษ์พลังงาน (Law of Conservation of Energy)"
+            },
+            {
+                id: 17,
+                topic: "กฎการอนุรักษ์พลังงาน",
+                question: "ข้อใดแสดงการเปลี่ยนแปลงพลังงานของโรงไฟฟ้าชีวมวลได้ถูกต้อง",
+                options: [
+                    { key: "ก", text: "พลังงานเคมี → พลังงานความร้อน → พลังงานจลน์ → พลังงานไฟฟ้า" },
+                    { key: "ข", text: "พลังงานศักย์โน้มถ่วง → พลังงานความร้อน → พลังงานไฟฟ้า" },
+                    { key: "ค", text: "พลังงานนิวเคลียร์ → พลังงานความร้อน → พลังงานจลน์ → พลังงานไฟฟ้า" },
+                    { key: "ง", text: "พลังงานความร้อน → พลังงานเคมี → พลังงานจลน์ → พลังงานไฟฟ้า" }
+                ],
+                answer: "ก",
+                explanation: "เชื้อเพลิงชีวมวล (เช่น แกลบ กากอ้อย) มีพลังงานเคมี เมื่อเผาจะเกิดความร้อนต้มน้ำเป็นไอน้ำ (พลังงานจลน์) ไปหมุนกังหันผลิตไฟฟ้า"
+            },
+            // --- หัวข้อที่ 6: รถไฟฟ้า (EV) (3 ข้อ) ---
+            {
+                id: 18,
+                topic: "รถไฟฟ้า (EV)",
+                question: "ข้อใดคือการเปลี่ยนรูปพลังงานหลักเมื่อรถไฟฟ้า (EV) กำลังเคลื่อนที่บนท้องถนน",
+                options: [
+                    { key: "ก", text: "พลังงานเคมี (จากน้ำมัน) → พลังงานความร้อน → พลังงานกล" },
+                    { key: "ข", text: "พลังงานไฟฟ้า (จากแบตเตอรี่) → พลังงานกล (ขับเคลื่อนมอเตอร์)" },
+                    { key: "ค", text: "พลังงานกล → พลังงานความร้อน → พลังงานไฟฟ้า" },
+                    { key: "ง", text: "พลังงานแสงอาทิตย์ → พลังงานเคมี → พลังงานเสียง" }
+                ],
+                answer: "ข",
+                explanation: "รถไฟฟ้า (EV) ใช้พลังงานไฟฟ้าที่เก็บไว้ในแบตเตอรี่มาจ่ายให้มอเตอร์ไฟฟ้า เพื่อเปลี่ยนเป็นพลังงานกลในการขับเคลื่อนล้อรถ"
+            },
+            {
+                id: 19,
+                topic: "รถไฟฟ้า (EV)",
+                question: "ข้อใดเป็นข้อดีที่สำคัญของรถไฟฟ้า (Electric Vehicle : EV) เมื่อเทียบกับรถยนต์ที่ใช้น้ำมัน",
+                options: [
+                    { key: "ก", text: "มีราคาถูกกว่ารถยนต์ที่ใช้น้ำมันมาก" },
+                    { key: "ข", text: "ชาร์จแบตเตอรี่เต็มได้ภายในไม่กี่วินาที" },
+                    { key: "ค", text: "ไม่ก่อให้เกิดมลภาวะและไอเสียจากการเผาไหม้เชื้อเพลิง" },
+                    { key: "ง", text: "สามารถเดินทางได้ไม่จำกัดระยะทางโดยไม่ต้องชาร์จไฟ" }
+                ],
+                answer: "ค",
+                explanation: "รถไฟฟ้าใช้มอเตอร์ไฟฟ้าแทนการเผาไหม้เชื้อเพลิง จึงไม่ปล่อยไอเสียและไม่ก่อให้เกิดมลภาวะทางอากาศ"
+            },
+            {
+                id: 20,
+                topic: "รถไฟฟ้า (EV)",
+                question: "ข้อใดกล่าวถูกต้องเกี่ยวกับนโยบายสิ่งแวดล้อมและอนาคตของรถไฟฟ้า (EV)",
+                options: [
+                    { key: "ก", text: "ประเทศนอร์เวย์ตั้งเป้าหมายให้รถใหม่ทุกคันในปี ค.ศ. 2025 เป็นรถที่ไม่มีการปล่อยไอเสีย" },
+                    { key: "ข", text: "แบตเตอรี่รถไฟฟ้าในปัจจุบันวิ่งได้ไม่เกิน 50 กิโลเมตรต่อการชาร์จ 1 ครั้ง" },
+                    { key: "ค", text: "มีการคาดการณ์ว่าในอีก 20 ปีข้างหน้า รถไฟฟ้าจะเลิกใช้งานทั่วโลก" },
+                    { key: "ง", text: "รถไฟฟ้าสามารถเติมน้ำมันเบนซินแทนการชาร์จแบตเตอรี่ได้โดยตรง" }
+                ],
+                answer: "ก",
+                explanation: "หลายประเทศมีนโยบายลดการใช้รถยนต์น้ำมัน เช่น ประเทศนอร์เวย์ตั้งเป้าหมายให้รถใหม่ทุกคันที่ขายในปี ค.ศ. 2025 เป็นรถที่ไม่มีการปล่อยไอเสีย (Zero Emission Vehicles)"
+            }
+        ];
+
+        // ============================================================
+        // State & DOM Elements
+        // ============================================================
+        let studentName = "";
+        let studentClass = "";
+        let userAnswers = {};
+        let currentIndex = 0;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const currentQuestionCard = document.getElementById('current-question-card');
+        const navigatorEl = document.getElementById('question-navigator');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-quiz-btn');
+        const quickSubmitWrap = document.getElementById('quick-submit-wrap');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-message');
+
+        // แสดง Toast แจ้งเตือน
+        let toastTimer = null;
+        function showToast(message) {
+            toastMsg.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        // เริ่มทำแบบทดสอบ
+        document.getElementById('start-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            studentName = document.getElementById('student-name').value.trim();
+            studentClass = document.getElementById('student-class').value.trim();
+
+            if (!studentName || !studentClass) {
+                showToast("กรุณากรอกชื่อ-นามสกุล และชั้น/ห้องเรียนให้ครบถ้วน");
+                return;
+            }
+
+            document.getElementById('display-name').textContent = studentName;
+            document.getElementById('display-class').textContent = "ชั้น " + studentClass;
+
+            currentIndex = 0;
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            renderNavigator();
+            renderCurrentQuestion();
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // สร้างแถบหมายเลขข้อ 1-20
+        function renderNavigator() {
+            navigatorEl.innerHTML = "";
+            quizData.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.type = "button";
+                btn.textContent = q.id;
+                btn.className = "nav-pill rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-heading font-semibold text-sm flex items-center justify-center hover:border-blue-400";
+                if (userAnswers[q.id]) {
+                    btn.classList.add('nav-pill-answered');
+                }
+                if (idx === currentIndex) {
+                    btn.classList.add('nav-pill-active');
+                }
+                btn.addEventListener('click', () => {
+                    currentIndex = idx;
+                    renderCurrentQuestion();
+                    renderNavigator();
+                    updateProgress();
+                });
+                navigatorEl.appendChild(btn);
+            });
+        }
+
+        // เรนเดอร์ข้อสอบปัจจุบัน (ปรับ Layout อัตโนมัติบน PC หากเป็นแบบ side-by-side)
+        function renderCurrentQuestion() {
+            const q = quizData[currentIndex];
+            const isVisualOptions = q.options.some(opt => opt.visual);
+            // ข้อ 7: มือถือ 1-2 คอลัมน์, แท็บเล็ต/PC Grid 2x2
+            const optionsGridClass = isVisualOptions
+                ? "grid grid-cols-2 gap-2.5 sm:gap-4"
+                : "space-y-3";
+
+            let optionsHtml = `<div class="${optionsGridClass} mt-5">`;
+            q.options.forEach(opt => {
+                const selectedClass = userAnswers[q.id] === opt.key ? "option-selected" : "border-slate-200";
+                optionsHtml += `
+                    <label class="option-card cursor-pointer flex flex-col justify-between border-2 ${selectedClass} rounded-xl p-3 sm:p-4 bg-white select-none"
+                           >
+                        <div class="flex items-start gap-3">
+                            <input type="radio" onchange="selectOption(${q.id}, '${opt.key}', this.closest('.option-card'))" name="q${q.id}" value="${opt.key}" class="mt-1 accent-blue-700 w-4 h-4 sm:w-5 sm:h-5 shrink-0" ${userAnswers[q.id] === opt.key ? 'checked' : ''}>
+                            <span class="font-medium text-slate-800 text-base leading-relaxed">
+                                <strong class="text-blue-700 mr-1">${opt.key}.</strong> ${opt.visual ? '' : opt.text}
+                            </span>
+                        </div>
+                        ${opt.visual ? opt.visual : ''}
+                    </label>
+                `;
+            });
+            optionsHtml += `</div>`;
+
+            // ส่วนหัวโจทย์ + ภาพประกอบ
+            let headerHtml = "";
+            if (q.visual && q.layout === "side-by-side") {
+                // บน PC วางโจทย์และภาพประกอบเคียงข้างกัน
+                headerHtml = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-3">
+                                <span class="inline-block bg-blue-700 text-white font-heading font-bold text-sm px-3.5 py-1 rounded-lg">
+                                    ข้อ ${q.id} จาก ${quizData.length}
+                                </span>
+                                <span class="inline-block bg-sky-100 text-sky-800 border border-sky-200 font-medium text-xs sm:text-sm px-3 py-1 rounded-lg">
+                                    ${q.topic}
+                                </span>
+                            </div>
+                            <div class="text-slate-800 font-semibold text-base sm:text-lg leading-relaxed">
+                                ${q.question}
+                            </div>
+                        </div>
+                        <div>${q.visual}</div>
+                    </div>
+                `;
+            } else {
+                headerHtml = `
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <span class="inline-block bg-blue-700 text-white font-heading font-bold text-sm px-3.5 py-1 rounded-lg shrink-0">
+                            ข้อ ${q.id} / ${quizData.length}
+                        </span>
+                        <span class="inline-block bg-sky-100 text-sky-800 border border-sky-200 font-medium text-xs sm:text-sm px-3 py-1 rounded-lg">
+                            ${q.topic}
+                        </span>
+                    </div>
+                    <div class="text-slate-800 font-semibold text-base sm:text-lg leading-relaxed mb-2">
+                        ${q.question}
+                    </div>
+                    ${q.visual ? q.visual : ''}
+                `;
+            }
+
+            currentQuestionCard.innerHTML = headerHtml + optionsHtml;
+
+            // อัปเดตสถานะปุ่ม ข้อก่อนหน้า / ข้อถัดไป / ส่งคำตอบ
+            prevBtn.disabled = currentIndex === 0;
+            if (currentIndex === quizData.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        // บันทึกคำตอบ
+        window.selectOption = function(qId, key, labelEl) {
+            userAnswers[qId] = key;
+            currentQuestionCard.querySelectorAll('.option-card').forEach(el => el.classList.remove('option-selected'));
+            labelEl.classList.add('option-selected');
+
+            const radio = labelEl.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+
+            updateProgress();
+            renderNavigator();
+        };
+
+        // อัปเดต Progress Bar
+        function updateProgress() {
+            const total = quizData.length;
+            const answeredCount = Object.keys(userAnswers).length;
+            progressText.textContent = `${answeredCount} / ${total}`;
+            progressBar.style.width = `${(answeredCount / total) * 100}%`;
+
+            if (answeredCount === total && currentIndex !== total - 1) {
+                quickSubmitWrap.classList.remove('hidden');
+            } else {
+                quickSubmitWrap.classList.add('hidden');
+            }
+        }
+
+        // ปุ่ม ข้อก่อนหน้า / ข้อถัดไป
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderCurrentQuestion();
+                renderNavigator();
+                updateProgress();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < quizData.length - 1) {
+                currentIndex++;
+                renderCurrentQuestion();
+                renderNavigator();
+                updateProgress();
+            }
+        });
+
+        // ตรวจสอบและส่งคำตอบ
+        function handleSubmit() {
+            const total = quizData.length;
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < total) {
+                const missingIdx = quizData.findIndex(q => !userAnswers[q.id]);
+                const missing = quizData[missingIdx];
+                showToast(`คุณยังตอบไม่ครบ (เหลืออีก ${total - answeredCount} ข้อ) กำลังพาไปข้อ ${missing.id}`);
+                currentIndex = missingIdx;
+                renderCurrentQuestion();
+                renderNavigator();
+                updateProgress();
+                return;
+            }
+            showResult();
+        }
+
+        submitBtn.addEventListener('click', handleSubmit);
+        document.getElementById('quick-submit-btn').addEventListener('click', handleSubmit);
+
+        // แสดงผลคะแนน
+        function showResult() {
+            const total = quizData.length;
+            const passScore = Math.ceil(total * 0.8); // 80% = 16 / 20
+            let score = 0;
+            quizData.forEach(q => {
+                if (userAnswers[q.id] === q.answer) score++;
+            });
+
+            const percent = Math.round((score / total) * 100);
+            const passed = score >= passScore;
+
+            document.getElementById('result-student-info').textContent = `${studentName}  |  ชั้น ${studentClass}`;
+            document.getElementById('result-score-text').textContent = `${score} / ${total} คะแนน`;
+            document.getElementById('result-percent-text').textContent = `คิดเป็นร้อยละ ${percent}%`;
+
+            const badge = document.getElementById('result-badge');
+            const msg = document.getElementById('result-message');
+            const header = document.getElementById('result-header');
+
+            if (passed) {
+                header.className = "px-5 py-7 sm:px-10 sm:py-9 text-white text-center bg-gradient-to-r from-emerald-600 to-teal-500";
+                badge.className = "inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-bold text-base sm:text-lg mb-4 w-full sm:w-auto bg-emerald-100 text-emerald-800 border border-emerald-200";
+                badge.textContent = `✅ ผ่านเกณฑ์การประเมิน (${passScore}/${total} หรือ 80% ขึ้นไป)`;
+                msg.textContent = "เก่งมากครับ! คุณมีความเข้าใจในเรื่องงาน กำลัง เครื่องกลอย่างง่าย พลังงานกล กฎการอนุรักษ์พลังงาน และรถไฟฟ้า (EV) เป็นอย่างดี";
+            } else {
+                header.className = "px-5 py-7 sm:px-10 sm:py-9 text-white text-center bg-gradient-to-r from-rose-600 to-red-500";
+                badge.className = "inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-bold text-base sm:text-lg mb-4 w-full sm:w-auto bg-red-100 text-red-800 border border-red-200";
+                badge.textContent = `❌ ไม่ผ่านเกณฑ์การประเมิน (ต้องได้ ${passScore}/${total} ข้อขึ้นไป)`;
+                msg.textContent = "ไม่เป็นไรนะครับ ลองทบทวนเฉลยคำอธิบายด้านล่างและอ่านใบสรุปความรู้อีกครั้ง แล้วกลับมาลองทำใหม่ได้ครับ";
+            }
+
+            renderReview();
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // สร้างรายการเฉลย
+        function renderReview() {
+            const list = document.getElementById('review-list');
+            list.innerHTML = "";
+            quizData.forEach(q => {
+                const userKey = userAnswers[q.id];
+                const isCorrect = userKey === q.answer;
+                const borderClass = isCorrect ? "border-emerald-200 bg-emerald-50/30" : "border-rose-200 bg-rose-50/30";
+                const statusBadge = isCorrect
+                    ? `<span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full shrink-0">✓ ถูกต้อง</span>`
+                    : `<span class="bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-full shrink-0">✗ ผิด</span>`;
+
+                const correctOpt = q.options.find(o => o.key === q.answer);
+                const userOpt = q.options.find(o => o.key === userKey);
+
+                const item = document.createElement('div');
+                item.className = `bg-white rounded-2xl border-2 ${borderClass} p-4 sm:p-5 shadow-sm`;
+                item.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-heading font-bold text-slate-800 text-base">ข้อที่ ${q.id}</span>
+                            <span class="bg-sky-100 text-sky-800 text-xs font-medium px-2.5 py-0.5 rounded-full border border-sky-200">${q.topic}</span>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <div class="text-slate-700 text-sm sm:text-base mb-3 leading-relaxed">${q.question}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm sm:text-base mb-3">
+                        <div class="p-3 rounded-xl ${isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+                            <strong>คำตอบของคุณ:</strong> ${userKey}. ${userOpt.visual ? '(ภาพตัวเลือก ' + userKey + ')' : userOpt.text}
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-100 text-blue-900">
+                            <strong>เฉลยที่ถูกต้อง:</strong> ${q.answer}. ${correctOpt.visual ? '(ภาพตัวเลือก ' + q.answer + ')' : correctOpt.text}
+                        </div>
+                    </div>
+                    <div class="text-sm sm:text-base text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed">
+                        <strong class="text-slate-800">คำอธิบาย:</strong> ${q.explanation}
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // เปิด-ปิดส่วนดูเฉลย
+        document.getElementById('toggle-review-btn').addEventListener('click', function() {
+            const rev = document.getElementById('review-container');
+            rev.classList.toggle('hidden');
+            this.textContent = rev.classList.contains('hidden') ? "ดูเฉลยคำตอบและคำอธิบาย" : "ซ่อนเฉลยคำตอบ";
+            if (!rev.classList.contains('hidden')) {
+                rev.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+
+        // ทำแบบทดสอบใหม่
+        document.getElementById('restart-btn').addEventListener('click', function() {
+            userAnswers = {};
+            currentIndex = 0;
+            progressText.textContent = `0 / ${quizData.length}`;
+            progressBar.style.width = "0%";
+            document.getElementById('review-container').classList.add('hidden');
+            document.getElementById('toggle-review-btn').textContent = "ดูเฉลยคำตอบและคำอธิบาย";
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
