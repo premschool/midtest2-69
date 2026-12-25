@@ -1,0 +1,571 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบวิทยาศาสตร์ ม.3</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f1f5f9;
+  font-family: "Sarabun", Tahoma, sans-serif;
+  color: #1e293b;
+  line-height: 1.7;
+}
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 3px 15px #00000008;
+}
+
+h1, h2, h3 {
+  margin-top: 0;
+}
+
+h1 {
+  font-size: 24px;
+  color: #0369a1;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  margin: 5px 0 16px;
+  font: inherit;
+}
+
+.question-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px;
+  margin: 8px 0;
+  border: 1px solid #dbe3eb;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: #e0f2fe;
+}
+
+.option:has(input:checked) {
+  border-color: #0284c7;
+  background: #e0f2fe;
+}
+
+input[type="radio"] {
+  accent-color: #0284c7;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+button {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 15px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+.primary {
+  background: #0284c7;
+  color: white;
+}
+
+.secondary {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.progress {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  width: 0%;
+  height: 100%;
+  background: #0284c7;
+  transition: width .3s;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.score-circle {
+  width: 170px;
+  height: 170px;
+  border: 10px solid #0284c7;
+  border-radius: 50%;
+  margin: 20px auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.score-number {
+  font-size: 42px;
+  font-weight: bold;
+}
+
+.center {
+  text-align: center;
+}
+
+.pass {
+  color: #15803d;
+}
+
+.fail {
+  color: #dc2626;
+}
+
+.detail {
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #16a34a;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.detail.wrong {
+  border-left-color: #dc2626;
+}
+
+.notice {
+  color: #64748b;
+  font-size: 14px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media(max-width: 600px) {
+  .container {
+    padding: 10px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .question-title {
+    font-size: 16px;
+  }
+}
+
+@media print {
+  button {
+    display: none;
+  }
+  body {
+    background: white;
+  }
+  .card {
+    box-shadow: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+<section id="examPage">
+
+  <div class="card">
+    <h1>แบบทดสอบวิทยาศาสตร์และเทคโนโลยี ม.3</h1>
+    <p>ภาคเรียนที่ 2 | ปฏิกิริยาเคมีและวัสดุในชีวิตประจำวัน</p>
+
+    <label for="studentName">ชื่อ-นามสกุล</label>
+    <input type="text" id="studentName"
+           maxlength="150"
+           placeholder="กรอกชื่อ-นามสกุล" required>
+
+    <label for="classroom">ห้องเรียน / เลขที่</label>
+    <input type="text" id="classroom"
+           maxlength="50"
+           placeholder="เช่น ม.3/1 เลขที่ 15" required>
+
+    <p class="notice">
+      ข้อมูลชื่อ ห้องเรียน และคำตอบจะถูกบันทึกใน Google Sheets
+      ของครูผู้สอนเพื่อประเมินผลการเรียน
+    </p>
+  </div>
+
+  <div class="card sticky">
+    <strong id="progressText">กำลังโหลดข้อสอบ...</strong>
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="card">
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <button class="primary" id="submitBtn"
+            onclick="submitExam()" disabled>
+      ส่งคำตอบและตรวจคะแนน
+    </button>
+
+    <button class="secondary" id="reloadBtn"
+            onclick="loadQuestions()" hidden>
+      โหลดข้อสอบใหม่
+    </button>
+  </div>
+
+</section>
+
+<section id="resultPage" hidden>
+
+  <div class="card center">
+    <h1>ผลการทดสอบ</h1>
+
+    <h2 id="resultName"></h2>
+    <p id="resultClass"></p>
+
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-number" id="resultScore"></div>
+      <div id="resultPercent"></div>
+    </div>
+
+    <h2 id="resultStatus"></h2>
+    <p id="resultSummary"></p>
+    <p id="passCriteria"></p>
+    <p class="pass">บันทึกผลสอบเรียบร้อยแล้ว</p>
+
+    <button class="secondary" onclick="window.print()">
+      พิมพ์ผลการสอบ
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>เฉลยและผลการทดสอบรายข้อ</h2>
+    <div id="review"></div>
+  </div>
+
+  <button class="primary" onclick="location.reload()">
+    กลับหน้าทำแบบทดสอบ
+  </button>
+
+</section>
+
+</main>
+
+<script>
+
+const API_URL =
+  "https://script.google.com/macros/s/AKfycbzsYOXeaUwThDRDa7_Zkw8fmbjAHqIUG8yv5629OVC0GqrV0hkWIZhJZ-8UGZYscuP1/exec";
+
+let questions = [];
+let answers = [];
+let pendingPayload = null;
+let submitting = false;
+
+const letters = ["ก", "ข", "ค", "ง"];
+const $ = id => document.getElementById(id);
+
+// ป้องกันการแทรก HTML
+function escapeHTML(value) {
+  const el = document.createElement("div");
+  el.textContent = String(value);
+  return el.innerHTML;
+}
+
+// โหลดข้อสอบจาก GAS
+async function loadQuestions() {
+
+  $("submitBtn").disabled = true;
+  $("reloadBtn").hidden = true;
+  $("message").textContent = "กำลังโหลดข้อสอบ...";
+
+  try {
+
+    const response = await fetch(API_URL, {
+      method: "GET",
+      redirect: "follow"
+    });
+
+    if (!response.ok) {
+      throw new Error("เชื่อมต่อ API ไม่สำเร็จ");
+    }
+
+    const data = await response.json();
+
+    if (!data.success || !Array.isArray(data.questions)) {
+      throw new Error("ไม่พบข้อมูลข้อสอบ");
+    }
+
+    questions = data.questions;
+    answers = Array(questions.length).fill(null);
+
+    renderQuestions();
+    updateProgress();
+
+    $("message").textContent = "";
+
+  } catch (error) {
+
+    $("message").textContent =
+      "โหลดข้อสอบไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ GAS";
+
+    $("reloadBtn").hidden = false;
+    console.error(error);
+
+  }
+}
+
+// แสดงข้อสอบ
+function renderQuestions() {
+
+  $("questions").innerHTML = questions.map((q, i) => `
+    <div class="card">
+
+      <div class="question-title">
+        ข้อที่ ${i + 1}. ${escapeHTML(q.question)}
+      </div>
+
+      ${q.options.map((option, j) => `
+        <label class="option">
+          <input type="radio"
+                 name="q${i}"
+                 value="${j}"
+                 onchange="selectAnswer(${i}, ${j})">
+
+          <span>
+            ${letters[j]}. ${escapeHTML(option)}
+          </span>
+        </label>
+      `).join("")}
+
+    </div>
+  `).join("");
+}
+
+function selectAnswer(index, value) {
+  answers[index] = value;
+  updateProgress();
+}
+
+function updateProgress() {
+
+  const answered = answers.filter(a => a !== null).length;
+  const total = questions.length;
+
+  $("progressText").textContent =
+    `ตอบแล้ว ${answered} / ${total} ข้อ`;
+
+  $("progressBar").style.width =
+    (total ? answered / total * 100 : 0) + "%";
+
+  $("submitBtn").disabled =
+    submitting || total === 0 || answered !== total;
+}
+
+function lockInputs() {
+  document.querySelectorAll("#examPage input")
+    .forEach(input => input.disabled = true);
+}
+
+// ส่งคำตอบไปตรวจคะแนนที่ GAS
+async function submitExam() {
+
+  if (submitting) return;
+
+  const name = $("studentName").value.trim();
+  const classroom = $("classroom").value.trim();
+
+  if (!name || !classroom) {
+    alert("กรุณากรอกชื่อ-นามสกุลและห้องเรียน");
+    return;
+  }
+
+  if (!questions.length || answers.includes(null)) {
+    alert("กรุณาตอบคำถามให้ครบทุกข้อ");
+    return;
+  }
+
+  if (!pendingPayload) {
+
+    if (!confirm("ยืนยันการส่งข้อสอบหรือไม่?")) {
+      return;
+    }
+
+    pendingPayload = {
+      requestId: crypto.randomUUID(),
+      name: name,
+      classroom: classroom,
+      answers: [...answers]
+    };
+
+    lockInputs();
+  }
+
+  submitting = true;
+
+  $("submitBtn").disabled = true;
+  $("submitBtn").textContent = "กำลังบันทึกผลสอบ...";
+  $("message").textContent = "กรุณารอสักครู่";
+
+  try {
+
+    const response = await fetch(API_URL, {
+
+      method: "POST",
+
+      // ใช้ text/plain เพื่อลดปัญหา CORS preflight
+      headers: {
+        "Content-Type": "text/plain;charset=UTF-8"
+      },
+
+      redirect: "follow",
+
+      body: JSON.stringify(pendingPayload)
+
+    });
+
+    if (!response.ok) {
+      throw new Error("ส่งข้อมูลไม่สำเร็จ");
+    }
+
+    const result = await response.json();
+
+    if (!result.success) {
+      throw new Error(result.message);
+    }
+
+    showResult(result);
+
+  } catch (error) {
+
+    $("message").textContent =
+      "ยังไม่ได้รับการยืนยันการบันทึก: " +
+      error.message +
+      " กรุณากดส่งอีกครั้ง";
+
+    $("submitBtn").textContent = "ลองส่งคำตอบอีกครั้ง";
+
+  } finally {
+
+    submitting = false;
+    updateProgress();
+
+  }
+}
+
+// แสดงผลสอบจริงจาก Backend
+function showResult(result) {
+
+  $("examPage").hidden = true;
+  $("resultPage").hidden = false;
+
+  $("resultName").textContent = result.name;
+  $("resultClass").textContent = "ห้องเรียน " + result.classroom;
+
+  $("resultScore").textContent =
+    result.score + "/" + result.total;
+
+  $("resultPercent").textContent =
+    result.percent + "%";
+
+  $("resultStatus").textContent = result.passed
+    ? "✓ ผ่านการทดสอบ"
+    : "✗ ไม่ผ่านการทดสอบ";
+
+  $("resultStatus").className =
+    result.passed ? "pass" : "fail";
+
+  $("scoreCircle").style.borderColor =
+    result.passed ? "#16a34a" : "#dc2626";
+
+  $("resultSummary").textContent =
+    "ตอบถูก " + result.score + " ข้อ | ตอบผิด " +
+    (result.total - result.score) + " ข้อ";
+
+  $("passCriteria").textContent =
+    "เกณฑ์ผ่าน " + result.passScore + " คะแนน";
+
+  $("review").innerHTML = result.details.map(d => `
+    <div class="detail ${d.correct ? "" : "wrong"}">
+
+      <strong class="${d.correct ? "pass" : "fail"}">
+        ข้อ ${d.number} :
+        ${d.correct ? "✓ ถูกต้อง" : "✗ ไม่ถูกต้อง"}
+      </strong>
+
+      <p>${escapeHTML(d.question)}</p>
+
+      <p>
+        คำตอบของนักเรียน:
+        ${escapeHTML(d.selected)}
+      </p>
+
+      <p class="pass">
+        <strong>
+          เฉลย: ${escapeHTML(d.correctAnswer)}
+        </strong>
+      </p>
+
+      <p>
+        คำอธิบาย: ${escapeHTML(d.explanation)}
+      </p>
+
+    </div>
+  `).join("");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+window.addEventListener("DOMContentLoaded", loadQuestions);
+
+</script>
+</body>
+</html>
