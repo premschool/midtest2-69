@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แบบทดสอบกลางภาค ปีการศึกษา 2/2569</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Sarabun', sans-serif; background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%); min-height: 100vh; }
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .option-card { transition: all 0.15s ease; }
+    .option-card:hover { border-color: #3b82f6; background-color: #eff6ff; }
+    .option-selected { border-color: #2563eb !important; background-color: #dbeafe !important; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2); }
+  </style>
+</head>
+<body class="text-slate-800 py-6 px-4">
+  <div class="max-w-3xl mx-auto">
+
+    <!-- หน้าต้อนรับและกรอกข้อมูล -->
+    <section id="welcome-screen" class="bg-white rounded-2xl shadow-lg p-6 md:p-8 border border-slate-100 fade-in">
+      <div class="text-center mb-6">
+        <span class="inline-block bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+          รายวิชา โลก ดาราศาสตร์และอวกาศ ม.4 เล่ม 2
+        </span>
+        <h1 class="text-2xl md:text-3xl font-bold text-slate-900">แบบทดสอบกลางภาค ปีการศึกษา 2/2569</h1>
+        <p class="text-slate-500 mt-2 text-sm md:text-base">
+          จำนวน 20 ข้อ (4 ตัวเลือก) ครอบคลุม 4 หัวข้อ: ทรัพยากรแร่ • ทรัพยากรหิน • ทรัพยากรปิโตรเลียม • ถ่านหิน
+        </p>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 mb-6 space-y-4">
+        <div>
+          <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1">
+            ชื่อ - นามสกุล <span class="text-red-500">*</span>
+          </label>
+          <input type="text" id="student-name" placeholder="เช่น นายสมชาย ใจดี" required
+            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white" />
+        </div>
+        <div>
+          <label for="student-room" class="block text-sm font-semibold text-slate-700 mb-1">
+            ห้องเรียน <span class="text-red-500">*</span>
+          </label>
+          <input type="text" id="student-room" placeholder="เช่น ม.4/1" required
+            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white" />
+        </div>
+        <p id="form-error" class="text-red-600 text-sm hidden">
+          <i class="fa-solid fa-circle-exclamation mr-1"></i> กรุณากรอกชื่อ - นามสกุล และห้องเรียนให้ครบถ้วนก่อนเริ่มทำแบบทดสอบ
+        </p>
+      </div>
+
+      <div class="text-center">
+        <button id="btn-start" onclick="startQuiz()"
+          class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3 rounded-xl shadow transition">
+          เริ่มทำแบบทดสอบ <i class="fa-solid fa-arrow-right ml-2"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- หน้าทำข้อสอบ -->
+    <section id="quiz-screen" class="hidden fade-in">
+      <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 border border-slate-100">
+        <!-- ข้อมูลนักเรียนและแถบความคืบหน้า -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100 text-sm text-slate-600">
+          <div><i class="fa-solid fa-user text-blue-500 mr-1"></i> <span id="display-student" class="font-semibold text-slate-800"></span></div>
+          <div><span id="question-topic" class="bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full text-xs font-semibold"></span></div>
+        </div>
+
+        <div class="mb-5">
+          <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+            <span>ข้อที่ <strong id="current-num" class="text-slate-800">1</strong> / 20</span>
+            <span>ตอบแล้ว <strong id="answered-count" class="text-blue-600">0</strong> ข้อ</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+            <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 5%;"></div>
+          </div>
+        </div>
+
+        <!-- ตัวคำถาม -->
+        <div class="mb-6">
+          <h2 id="question-text" class="text-lg md:text-xl font-semibold text-slate-900 leading-relaxed mb-4"></h2>
+          <div id="options-container" class="space-y-3"></div>
+        </div>
+
+        <!-- ปุ่มนำทาง -->
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100 gap-3">
+          <button id="btn-prev" onclick="prevQuestion()" aria-label="ย้อนกลับ" title="ย้อนกลับ"
+            class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          <button id="btn-submit" onclick="confirmSubmit()"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-lg shadow transition">
+            <i class="fa-solid fa-paper-plane mr-2"></i> ส่งคำตอบ
+          </button>
+
+          <button id="btn-next" onclick="nextQuestion()" aria-label="ข้อถัดไป" title="ข้อถัดไป"
+            class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 disabled:cursor-not-allowed transition">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <!-- ตารางข้ามข้อ -->
+        <div class="mt-6 pt-4 border-t border-slate-100">
+          <p class="text-xs text-slate-500 mb-2">เลือกข้อสอบ:</p>
+          <div id="navigator-grid" class="grid grid-cols-10 gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- หน้าสรุปผลและแนวคำตอบเฉพาะข้อที่ผิด -->
+    <section id="result-screen" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 border border-slate-100 text-center">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-2xl">
+          <i class="fa-solid fa-award"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">สรุปผลการสอบ</h2>
+        <p id="result-student-info" class="text-slate-600 mt-1"></p>
+
+        <div class="my-6 inline-flex flex-col items-center justify-center bg-blue-50 border border-blue-200 rounded-2xl px-10 py-5">
+          <span class="text-xs font-semibold text-blue-700 uppercase tracking-wide">คะแนนที่ได้</span>
+          <div class="text-4xl font-extrabold text-blue-900 mt-1">
+            <span id="score-value">0</span> <span class="text-xl text-blue-600 font-semibold">/ 20</span>
+          </div>
+          <span id="score-percent" class="text-sm font-medium text-blue-700 mt-1"></span>
+        </div>
+
+        <p id="save-status" class="text-sm text-slate-500 mb-4">
+          <i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังบันทึกผลการสอบลง Google Sheets...
+        </p>
+
+        <button onclick="restartQuiz()"
+          class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-6 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-rotate-right mr-2"></i> ทำแบบทดสอบอีกครั้ง
+        </button>
+      </div>
+
+      <!-- แสดงเฉพาะข้อที่ทำผิด พร้อมแนวคำตอบ (ไม่เฉลยตรงๆ) -->
+      <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 border border-slate-100">
+        <h3 class="text-lg font-bold text-slate-900 mb-1">
+          <i class="fa-solid fa-lightbulb text-amber-500 mr-2"></i> แนวคำตอบสำหรับข้อที่ตอบผิด
+        </h3>
+        <p class="text-sm text-slate-500 mb-5">
+          ระบบแสดงเฉพาะข้อที่นักเรียนตอบยังไม่ถูกต้อง พร้อมแนวคิดเพื่อให้นักเรียนทบทวนและหาคำตอบที่ถูกต้องด้วยตนเอง
+        </p>
+        <div id="wrong-review-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwQabEUSw0NkF2P8bGRwtuSE7Eua71OYjGe4tIrynLUlDZRhodz9kEwTpwrSPk0c1cg/exec";
+
+    // คลังข้อสอบ 20 ข้อ ครบทั้ง 4 หัวข้อ (หัวข้อละ 5 ข้อ)
+    const QUESTIONS = [
+      // หมวด 1: ทรัพยากรแร่ (5 ข้อ)
+      {
+        id: 1,
+        topic: "ทรัพยากรแร่",
+        question: "สมบัติทางกายภาพใดของแร่ที่เชื่อถือได้มากที่สุดในการจำแนกชนิดของแร่ เมื่อเทียบกับสีที่มองเห็นด้วยตาเปล่า?",
+        options: ["สีของแร่", "สีผงละเอียดของแร่", "ขนาดของก้อนแร่", "รูปทรงที่เกิดจากการทุบ"],
+        answer: 1,
+        hint: "ให้พิจารณาสมบัติที่คงที่มากกว่าสีภายนอกซึ่งมักเปลี่ยนไปตามสารมลทิน โดยทดสอบด้วยการขูดแร่ลงบนแผ่นกระเบื้องเคลือบด้าน"
+      },
+      {
+        id: 2,
+        topic: "ทรัพยากรแร่",
+        question: "ตามมาตราความแข็งของโมห์ส (Mohs scale) แร่ใดมีความแข็งน้อยที่สุดและมากที่สุดตามลำดับ?",
+        options: ["ยิปซัม และ ควอตซ์", "ทัลก์ และ เพชร", "แคลไซต์ และ คอรันดัม", "ฟลูออไรต์ และ โทแพซ"],
+        answer: 1,
+        hint: "ทบทวนลำดับที่ 1 (อ่อนที่สุด ใช้เล็บขูดเข้าได้ง่าย) และลำดับที่ 10 (แข็งที่สุดในธรรมชาติ) บนสเกลความแข็งของโมห์ส"
+      },
+      {
+        id: 3,
+        topic: "ทรัพยากรแร่",
+        question: "แร่ใดมีสมบัติเฉพาะที่สามารถทำปฏิกิริยากับกรดเกลือเจือจางแล้วเกิดฟองแก๊สคาร์บอนไดออกไซด์?",
+        options: ["ควอตซ์", "แคลไซต์", "ไมกา", "ไพไรต์"],
+        answer: 1,
+        hint: "ลองนึกถึงแร่ที่เป็นองค์ประกอบหลักของหินปูน ซึ่งมีสารประกอบคาร์บอเนตเป็นโครงสร้างเคมี"
+      },
+      {
+        id: 4,
+        topic: "ทรัพยากรแร่",
+        question: "แร่ไมกา (Mica) มีลักษณะเด่นที่สามารถลอกออกเป็นแผ่นบาง ๆ เรียบ ๆ ได้ ลักษณะนี้จัดเป็นสมบัติทางกายภาพข้อใด?",
+        options: ["รอยแตกโค้งเว้า", "แนวแตกเรียบ", "ความวาวแบบโลหะ", "ความถ่วงจำเพาะ"],
+        answer: 1,
+        hint: "แยกความแตกต่างระหว่างการแตกที่ไม่เป็นระนาบ กับการแตกตามระนาบพันธะที่อ่อนแอภายในโครงสร้างผลึก"
+      },
+      {
+        id: 5,
+        topic: "ทรัพยากรแร่",
+        question: "ข้อใดจับคู่แร่เศรษฐกิจกับการนำไปใช้ประโยชน์ได้ถูกต้อง?",
+        options: ["ยิปซัม – ทำสายไฟฟ้า", "ทองแดง – ทำปูนปลาสเตอร์", "ควอตซ์ – อุตสาหกรรมแก้วและอิเล็กทรอนิกส์", "ดีบุก – ใช้เป็นเชื้อเพลิงโรงไฟฟ้านิวเคลียร์"],
+        answer: 2,
+        hint: "พิจารณาว่าแร่ใดมีซิลิคอนเป็นองค์ประกอบหลักและมีความแข็งสูง จึงนิยมใช้ผลิตกระจก แก้ว และชิ้นส่วนอิเล็กทรอนิกส์"
+      },
+
+      // หมวด 2: ทรัพยากรหิน (5 ข้อ)
+      {
+        id: 6,
+        topic: "ทรัพยากรหิน",
+        question: "หินแกรนิตจัดเป็นหินอัคนีแทรกซอน ลักษณะเนื้อหินของหินแกรนิตเป็นอย่างไร และเกิดจากสาเหตุใด?",
+        options: ["เนื้อแก้ว เพราะเย็นตัวเร็วมากบนผิวโลก", "ผลึกใหญ่ เพราะเย็นตัวช้าใต้ผิวโลก", "มีรูพรุนมาก เพราะแก๊สหนีออกขณะลาวาเย็นตัว", "เป็นชั้นตะกอน เพราะการทับถมในทะเล"],
+        answer: 1,
+        hint: "แมกมาที่เย็นตัวช้า ๆ ใต้เปลือกโลกจะมีเวลาให้แร่ต่าง ๆ ตกผลึกได้ขนาดใหญ่จนมองเห็นด้วยตาเปล่า"
+      },
+      {
+        id: 7,
+        topic: "ทรัพยากรหิน",
+        question: "หินพัมมิซ (Pumice) สามารถลอยน้ำได้เพราะเหตุใด?",
+        options: ["มีแร่เหล็กเป็นองค์ประกอบสูง", "มีรูพรุนขนาดเล็กจำนวนมากจากฟองแก๊ส", "เป็นหินตะกอนอินทรีย์จากซากพืช", "เกิดจากการแปรสภาพด้วยความดันสูง"],
+        answer: 1,
+        hint: "เมื่อลาวาที่มีแก๊สละลายอยู่ปะทุขึ้นสู่ผิวโลกอย่างรวดเร็ว แก๊สจะขยายตัวและทิ้งช่องว่างไว้ในเนื้อหิน ทำให้ความหนาแน่นต่ำกว่าน้ำ"
+      },
+      {
+        id: 8,
+        topic: "ทรัพยากรหิน",
+        question: "หินในข้อใดจัดเป็นหินตะกอนทั้งหมด?",
+        options: ["หินแกรนิต หินบะซอลต์ หินทราย", "หินทราย หินดินดาน หินปูน", "หินอ่อน หินชนวน หินไนส์", "หินกรวดมน หินแกรนิต หินอ่อน"],
+        answer: 1,
+        hint: "คัดออกตัวเลือกที่มีหินอัคนี (เช่น แกรนิต/บะซอลต์) หรือหินแปร (เช่น อ่อน/ชนวน/ไนส์) ปะปนอยู่"
+      },
+      {
+        id: 9,
+        topic: "ทรัพยากรหิน",
+        question: "หินอ่อนเป็นหินแปรที่แปรสภาพมาจากหินต้นกำเนิดชนิดใด?",
+        options: ["หินทราย", "หินดินดาน", "หินปูน", "หินแกรนิต"],
+        answer: 2,
+        hint: "ทบทวนการแปรสภาพแบบสัมผัส (เน้นความร้อน) ของหินตะกอนที่มีแร่แคลไซต์เป็นองค์ประกอบหลัก"
+      },
+      {
+        id: 10,
+        topic: "ทรัพยากรหิน",
+        question: "หินปูนถูกนำมาใช้ประโยชน์มากที่สุดในอุตสาหกรรมใด?",
+        options: ["การผลิตปูนซีเมนต์", "การผลิตสายไฟแรงสูง", "การทำไส้ดินสอ", "การผลิตกระดาษ"],
+        answer: 0,
+        hint: "ลองนึกถึงวัตถุดิบหลักที่ผ่านการเผาในเตาเผาเพื่อผลิตวัสดุก่อสร้างชนิดผงที่ใช้ผสมกับน้ำ ทราย และหิน"
+      },
+
+      // หมวด 3: ทรัพยากรปิโตรเลียม (5 ข้อ)
+      {
+        id: 11,
+        topic: "ทรัพยากรปิโตรเลียม",
+        question: "ปิโตรเลียมจัดเป็นสารประกอบประเภทใด และพบได้ในสถานะใดบ้างตามธรรมชาติ?",
+        options: ["สารประกอบอนินทรีย์ พบเฉพาะของเหลว", "สารประกอบไฮโดรคาร์บอน พบได้ทั้งของแข็ง ของเหลว และแก๊ส", "สารประกอบคาร์โบไฮเดรต พบเฉพาะแก๊ส", "ธาตุกัมมันตรังสี พบเฉพาะของแข็ง"],
+        answer: 1,
+        hint: "พิจารณาชื่อเรียกยางมะตอย น้ำมันดิบ และแก๊สธรรมชาติ ว่ามีสถานะอะไรบ้าง และมีธาตุไฮโดรเจนกับคาร์บอนเป็นองค์ประกอบหลัก"
+      },
+      {
+        id: 12,
+        topic: "ทรัพยากรปิโตรเลียม",
+        question: "สภาพแวดล้อมแบบใดที่เอื้อต่อการสะสมตัวของซากสิ่งมีชีวิตเพื่อเกิดเป็นแหล่งปิโตรเลียม?",
+        options: ["พื้นทะเลทรายที่มีแสงแดดจัดและออกซิเจนสูง", "พื้นท้องทะเลที่มีออกซิเจนน้อยและมีการทับถมของตะกอนต่อเนื่อง", "ยอดเขาสูงที่มีอากาศหนาวเย็น", "ลานหินอัคนีที่มีลาวาไหลผ่าน"],
+        answer: 1,
+        hint: "ซากสิ่งมีชีวิตต้องไม่ถูกแบคทีเรียย่อยสลายหมดเสียก่อน จึงต้องการสภาพแวดล้อมที่ขาดหรือมีออกซิเจนน้อย"
+      },
+      {
+        id: 13,
+        topic: "ทรัพยากรปิโตรเลียม",
+        question: "สารอินทรีย์ในหินต้นกำเนิด (เช่น หินดินดาน) จะเปลี่ยนสภาพเป็นสารใดก่อนจะกลายเป็นน้ำมันดิบและแก๊สธรรมชาติ?",
+        options: ["พีต", "เคอโรเจน", "กราไฟต์", "ควอตซ์"],
+        answer: 1,
+        hint: "สารตัวกลางที่เป็นของแข็งลักษณะคล้ายขี้ผึ้งในหินต้นกำเนิดก่อนได้รับความร้อนและความดันสูงขึ้น"
+      },
+      {
+        id: 14,
+        topic: "ทรัพยากรปิโตรเลียม",
+        question: "ในการสำรวจธรณีฟิสิกส์เพื่อหาโครงสร้างแหล่งกักเก็บปิโตรเลียมใต้ดิน นิยมใช้วิธีใดมากที่สุด?",
+        options: ["การเก็บตัวอย่างน้ำฝน", "การวัดคลื่นไหวสะเทือน", "การวัดความเร็วลม", "การส่องกล้องโทรทรรศน์"],
+        answer: 1,
+        hint: "วิธีนี้ใช้การสร้างคลื่นเสียง/แรงสั่นสะเทือนลงไปใต้ดินแล้วตรวจจับคลื่นที่สะท้อนกลับเพื่อสร้างภาพตัดขวางชั้นหิน"
+      },
+      {
+        id: 15,
+        topic: "ทรัพยากรปิโตรเลียม",
+        question: "ข้อใดเป็นการใช้ประโยชน์จากปิโตรเลียมในด้านอุตสาหกรรมปิโตรเคมี?",
+        options: ["การผลิตพลาสติกและเส้นใยสังเคราะห์", "การผลิตกระแสไฟฟ้าด้วยกังหันน้ำ", "การทำปูนปลาสเตอร์", "การผลิตปูนซีเมนต์"],
+        answer: 0,
+        hint: "แยกแยะระหว่างการใช้เป็นเชื้อเพลิงพลังงาน กับการนำไปเป็นวัตถุดิบผลิตวัสดุสังเคราะห์ในชีวิตประจำวัน"
+      },
+
+      // หมวด 4: ถ่านหิน (5 ข้อ)
+      {
+        id: 16,
+        topic: "ถ่านหิน",
+        question: "ถ่านหินเกิดจากการทับถมและเปลี่ยนแปลงของซากสิ่งมีชีวิตชนิดใด?",
+        options: ["ซากปลาและหอยในทะเลลึก", "ซากพืชในที่ลุ่มชื้นแฉะที่ขาดออกซิเจน", "ซากปะการังในน้ำตื้น", "ซากกระดูกสัตว์บกในทะเลทราย"],
+        answer: 1,
+        hint: "ต่างจากปิโตรเลียมที่มักมาจากแพลงก์ตอนในทะเล ถ่านหินเกิดจากอินทรียวัตถุจากป่าพรุหรือที่ลุ่มบนบก"
+      },
+      {
+        id: 17,
+        topic: "ถ่านหิน",
+        question: "ข้อใดเรียงลำดับชนิดของถ่านหินจากคุณภาพ/พลังงานความร้อนต่ำไปสูงได้ถูกต้อง?",
+        options: [
+          "แอนทราไซต์ → บิทูมินัส → ซับบิทูมินัส → ลิกไนต์ → พีต",
+          "พีต → ลิกไนต์ → ซับบิทูมินัส → บิทูมินัส → แอนทราไซต์",
+          "ลิกไนต์ → พีต → บิทูมินัส → แอนทราไซต์ → ซับบิทูมินัส",
+          "พีต → ซับบิทูมินัส → ลิกไนต์ → แอนทราไซต์ → บิทูมินัส"
+        ],
+        answer: 1,
+        hint: "เริ่มจากระยะที่ยังมีสภาพเป็นซากพืชมากที่สุด (อายุเกิดน้อยสุด) ไปสู่ชนิดที่มีปริมาณคาร์บอนสูงสุดและให้ความร้อนมากที่สุด"
+      },
+      {
+        id: 18,
+        topic: "ถ่านหิน",
+        question: "เหมืองถ่านหินแม่เมาะ จังหวัดลำปาง ใช้วิธีการทำเหมืองแบบใด และเพราะเหตุใด?",
+        options: ["เหมืองใต้ดิน เพราะชั้นถ่านหินอยู่ลึกมาก", "เหมืองเปิด/ผิวดิน เพราะชั้นถ่านหินอยู่ตื้น", "การขุดเจาะด้วยแท่นในทะเล", "การร่อนแร่ในลำน้ำ"],
+        answer: 1,
+        hint: "เลือกวิธีทำเหมืองที่คุ้มค่าที่สุดเมื่อสามารถเปิดหน้าดินออกแล้วขุดตักถ่านหินขึ้นมาได้โดยตรง"
+      },
+      {
+        id: 19,
+        topic: "ถ่านหิน",
+        question: "แหล่งถ่านหินสำคัญในภาคเหนือของประเทศไทยส่วนใหญ่เป็นถ่านหินชนิดใด?",
+        options: ["แอนทราไซต์", "ลิกไนต์และซับบิทูมินัส", "กราไฟต์บริสุทธิ์", "พีตเท่านั้น"],
+        answer: 1,
+        hint: "ถ่านหินที่พบในแอ่งตะกอนยุคเทอร์เชียรีของไทยมีคุณภาพอยู่ในระดับเริ่มต้นถึงปานกลาง"
+      },
+      {
+        id: 20,
+        topic: "ถ่านหิน",
+        question: "ผลกระทบต่อสิ่งแวดล้อมที่สำคัญจากการเผาไหม้ถ่านหินและปิโตรเลียมคือข้อใด?",
+        options: ["เพิ่มปริมาณออกซิเจนในอากาศ", "ปล่อยแก๊สเรือนกระจกและแก๊สที่เป็นสาเหตุของฝนกรด", "ทำให้ชั้นโอโซนหนาตัวขึ้น", "ลดอุณหภูมิเฉลี่ยของโลก"],
+        answer: 1,
+        hint: "นึกถึงแก๊สคาร์บอนไดออกไซด์และแก๊สซัลเฟอร์ไดออกไซด์ที่เกิดขึ้นระหว่างกระบวนการเผาไหม้เชื้อเพลิงฟอสซิล"
+      }
+    ];
+
+    let studentName = "";
+    let studentRoom = "";
+    let currentIndex = 0;
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+
+    function startQuiz() {
+      const nameInput = document.getElementById("student-name").value.trim();
+      const roomInput = document.getElementById("student-room").value.trim();
+      const errorEl = document.getElementById("form-error");
+
+      if (!nameInput || !roomInput) {
+        errorEl.classList.remove("hidden");
+        return;
+      }
+      errorEl.classList.add("hidden");
+      studentName = nameInput;
+      studentRoom = roomInput;
+
+      document.getElementById("display-student").textContent = `${studentName} (${studentRoom})`;
+      document.getElementById("welcome-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+
+      buildNavigator();
+      renderQuestion();
+    }
+
+    function buildNavigator() {
+      const grid = document.getElementById("navigator-grid");
+      grid.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.id = `nav-${idx}`;
+        btn.textContent = idx + 1;
+        btn.className = "h-8 text-xs font-semibold rounded-md border transition";
+        btn.onclick = () => { currentIndex = idx; renderQuestion(); };
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateNavigator() {
+      QUESTIONS.forEach((_, idx) => {
+        const btn = document.getElementById(`nav-${idx}`);
+        if (!btn) return;
+        const isCurrent = idx === currentIndex;
+        const isAnswered = userAnswers[idx] !== null;
+
+        if (isCurrent) {
+          btn.className = "h-8 text-xs font-bold rounded-md border-2 border-blue-600 bg-blue-600 text-white transition";
+        } else if (isAnswered) {
+          btn.className = "h-8 text-xs font-semibold rounded-md border border-blue-300 bg-blue-100 text-blue-800 transition";
+        } else {
+          btn.className = "h-8 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition";
+        }
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      document.getElementById("question-topic").textContent = q.topic;
+      document.getElementById("current-num").textContent = currentIndex + 1;
+      document.getElementById("question-text").textContent = `${currentIndex + 1}. ${q.question}`;
+
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      document.getElementById("answered-count").textContent = answeredCount;
+      document.getElementById("progress-bar").style.width = `${((currentIndex + 1) / QUESTIONS.length) * 100}%`;
+
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+      const labels = ["ก", "ข", "ค", "ง"];
+
+      q.options.forEach((opt, optIdx) => {
+        const selected = userAnswers[currentIndex] === optIdx;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `option-card w-full text-left p-4 rounded-xl border border-slate-200 bg-white flex items-start gap-3 ${selected ? 'option-selected' : ''}`;
+        card.onclick = () => {
+          userAnswers[currentIndex] = optIdx;
+          renderQuestion();
+        };
+        card.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">
+            ${labels[optIdx]}
+          </span>
+          <span class="text-slate-800 text-sm md:text-base leading-snug pt-0.5">${opt}</span>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById("btn-prev").disabled = currentIndex === 0;
+      document.getElementById("btn-next").disabled = currentIndex === QUESTIONS.length - 1;
+      updateNavigator();
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    function confirmSubmit() {
+      const unanswered = userAnswers.filter(a => a === null).length;
+      const msg = unanswered > 0
+        ? `ยังมีข้อที่ไม่ได้ตอบ ${unanswered} ข้อ ต้องการส่งคำตอบเลยหรือไม่?`
+        : "ยืนยันการส่งคำตอบทั้งหมด 20 ข้อหรือไม่?";
+      if (confirm(msg)) {
+        submitQuiz();
+      }
+    }
+
+    function submitQuiz() {
+      let score = 0;
+      const wrongItems = [];
+      const wrongNums = [];
+      const labels = ["ก", "ข", "ค", "ง"];
+
+      QUESTIONS.forEach((q, idx) => {
+        if (userAnswers[idx] === q.answer) {
+          score++;
+        } else {
+          wrongNums.push(q.id);
+          wrongItems.push({
+            num: q.id,
+            topic: q.topic,
+            question: q.question,
+            chosenText: userAnswers[idx] !== null ? `${labels[userAnswers[idx]]}. ${q.options[userAnswers[idx]]}` : "ไม่ได้ตอบ",
+            hint: q.hint
+          });
+        }
+      });
+
+      const percent = ((score / QUESTIONS.length) * 100).toFixed(2);
+      document.getElementById("result-student-info").textContent = `${studentName} | ห้อง ${studentRoom}`;
+      document.getElementById("score-value").textContent = score;
+      document.getElementById("score-percent").textContent = `คิดเป็นร้อยละ ${percent}% (ผิด ${wrongItems.length} ข้อ)`;
+
+      // แสดงเฉพาะข้อที่ทำผิด พร้อมแนวคำตอบ (ไม่เฉลยตรงๆ)
+      const reviewContainer = document.getElementById("wrong-review-container");
+      reviewContainer.innerHTML = "";
+      if (wrongItems.length === 0) {
+        reviewContainer.innerHTML = `
+          <div class="p-6 text-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+            <i class="fa-solid fa-circle-check text-3xl mb-2"></i>
+            <p class="font-bold text-lg">ยอดเยี่ยมมาก! คุณตอบถูกครบทั้ง 20 ข้อ</p>
+          </div>
+        `;
+      } else {
+        wrongItems.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "p-4 rounded-xl border border-amber-200 bg-amber-50/60";
+          div.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">ข้อที่ ${item.num}</span>
+              <span class="text-xs text-slate-500 font-medium">${item.topic}</span>
+            </div>
+            <p class="font-semibold text-slate-900 mb-2">${item.question}</p>
+            <p class="text-xs text-red-700 mb-2"><i class="fa-solid fa-xmark mr-1"></i> คำตอบที่คุณเลือก: ${item.chosenText}</p>
+            <div class="text-sm text-amber-900 bg-white border border-amber-200 rounded-lg p-3">
+              <strong class="text-amber-700"><i class="fa-regular fa-compass mr-1"></i> แนวคำตอบ:</strong> ${item.hint}
+            </div>
+          `;
+          reviewContainer.appendChild(div);
+        });
+      }
+
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+
+      // ส่งข้อมูลไปยัง GAS Web App URL (Google Sheets)
+      const payload = {
+        fullName: studentName,
+        classroom: studentRoom,
+        score: score,
+        total: QUESTIONS.length,
+        wrongCount: wrongItems.length,
+        wrongQuestions: wrongNums
+      };
+
+      const statusEl = document.getElementById("save-status");
+      fetch(GAS_API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        statusEl.className = "text-sm text-emerald-700 font-medium mb-4";
+        statusEl.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> ส่งผลการสอบเพื่อบันทึกลง Google Sheets เรียบร้อยแล้ว';
+      })
+      .catch(() => {
+        statusEl.className = "text-sm text-amber-700 font-medium mb-4";
+        statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์บันทึกคะแนนได้ในขณะนี้ กรุณาแคปหน้าจอผลคะแนนส่งครูผู้สอน';
+      });
+    }
+
+    function restartQuiz() {
+      userAnswers = new Array(QUESTIONS.length).fill(null);
+      currentIndex = 0;
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      renderQuestion();
+    }
+  </script>
+</body>
+</html>
